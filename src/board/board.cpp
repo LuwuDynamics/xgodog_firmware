@@ -181,7 +181,7 @@ static bool batteryVoltageReady = false;
 static bool batteryWasBusy = true;
 static uint32_t batteryQuietSinceMs = 0;
 constexpr uint32_t kBatteryRestMs = 1000;
-constexpr float kBatteryStableRangeV = 0.1f;
+constexpr float kBatteryStableDeltaV = 0.10f;
 
 static bool batteryMotionActive() {
     // Commands only: target changes also cover joint/foot/arm positioning
@@ -271,18 +271,18 @@ static void updateBattery(void) {
     volt_buff[volt_buff_count++] = analogRead(battery_adc) / 4096.0f * 3.3f * 3.0f * voltageGain;
     if (volt_buff_count == BATTERY_VOLT_BUFF_NUM) {
         volt_buff_count = 0;
+        const float previousAverageV = volt_avg;
         volt_avg = 0.0f;
-        float minimumV = volt_buff[0], maximumV = volt_buff[0];
         for (const float voltage : volt_buff) {
             volt_avg += voltage / (float)BATTERY_VOLT_BUFF_NUM;
-            if (voltage < minimumV) minimumV = voltage;
-            if (voltage > maximumV) maximumV = voltage;
         }
+        // Compare full windows so individual noisy ADC readings cannot
+        // indefinitely block percentage updates while the robot is idle.
+        const bool voltageStable = batteryVoltageReady
+            && fabsf(volt_avg - previousAverageV) <= kBatteryStableDeltaV;
         batteryVoltageReady = true;
-        // The 1 s quiet interval also discards every loaded sample from this
-        // 300 ms window. Stability uses this window, never an old loaded value.
         if (!busy && isBattLow == 0 && nowMs - batteryQuietSinceMs >= kBatteryRestMs
-            && maximumV - minimumV <= kBatteryStableRangeV) {
+            && voltageStable) {
             const float *capacity = isLite ? kLiteBatteryCapacity : kMiniBatteryCapacity;
             battery = 0.97f*battery + 0.03f*(100.0f * capacity[batteryCapacityIndex(volt_avg)]);
             if (battery > 100.0f) battery = 100.0f;

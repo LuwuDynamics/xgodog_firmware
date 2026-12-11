@@ -77,7 +77,7 @@ Motion commands persist until changed, including after a communication loss. The
 
 Send finite floats. Target poses, joint angles, and motor outputs are constrained by the model, kinematic reach, and output limits.
 
-Battery percentage is estimated from 0 to 100. It holds during commanded motion, actions, and the 600 ms Reset recovery. Updating resumes once commands have been idle for at least 1 s and the voltage spread over the last 300 ms is at most 0.10 V. The idle check uses command and target changes. Voltage sampling and protection continue independently. Sustained mean pack voltage at or below 6.84 V for Mini / wheel-legged Mini or 6.70 V for Lite triggers reset, crouch, torque release, and shutdown after about 4 s.
+Battery percentage is estimated from 0 to 100. It holds during commanded motion, actions, and the 600 ms Reset recovery. Updating resumes once commands have been idle for at least 1 s and the mean voltages of two consecutive 300 ms sample windows differ by at most 0.10 V. The idle check uses command and target changes. Voltage sampling and protection continue independently. Sustained mean pack voltage at or below 6.84 V for Mini / wheel-legged Mini or 6.70 V for Lite triggers reset, crouch, torque release, and shutdown after about 4 s.
 
 ### 2.3 Model ranges
 

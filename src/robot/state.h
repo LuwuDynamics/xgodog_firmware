@@ -6,7 +6,7 @@
 #define XGOMINI 1
 #define XGOLITE 2
 
-#define XGO_FIRMWARE_VERSION "-7.3.5"
+#define XGO_FIRMWARE_VERSION "-7.3.6"
 
 struct RobotProfile {
     BodyParam_t body;
