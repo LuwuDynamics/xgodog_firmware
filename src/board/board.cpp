@@ -182,6 +182,7 @@ static bool batteryWasBusy = true;
 static uint32_t batteryQuietSinceMs = 0;
 constexpr uint32_t kBatteryRestMs = 1000;
 constexpr float kBatteryStableDeltaV = 0.10f;
+constexpr float kMiniFullVoltageV = 7.90f;
 
 static bool batteryMotionActive() {
     // Commands only: target changes also cover joint/foot/arm positioning
@@ -283,10 +284,14 @@ static void updateBattery(void) {
         batteryVoltageReady = true;
         if (!busy && isBattLow == 0 && nowMs - batteryQuietSinceMs >= kBatteryRestMs
             && voltageStable) {
-            const float *capacity = isLite ? kLiteBatteryCapacity : kMiniBatteryCapacity;
-            battery = 0.97f*battery + 0.03f*(100.0f * capacity[batteryCapacityIndex(volt_avg)]);
-            if (battery > 100.0f) battery = 100.0f;
-            else if (battery < 0.0f) battery = 0.0f;
+            if (!isLite && volt_avg >= kMiniFullVoltageV) {
+                battery = 100.0f;
+            } else {
+                const float *capacity = isLite ? kLiteBatteryCapacity : kMiniBatteryCapacity;
+                battery = 0.97f*battery + 0.03f*(100.0f * capacity[batteryCapacityIndex(volt_avg)]);
+                if (battery > 100.0f) battery = 100.0f;
+                else if (battery < 0.0f) battery = 0.0f;
+            }
         }
     }
     // Protection and its shutdown stages always run at the 20 ms GPIO cadence.
